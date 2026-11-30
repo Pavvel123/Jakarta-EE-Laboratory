@@ -6,6 +6,7 @@ import jakarta.security.enterprise.SecurityContext;
 import jakarta.ws.rs.ForbiddenException;
 import jakarta.ws.rs.NotAuthorizedException;
 import pl.artist.persistence.entity.ArtistEntity;
+import pl.core.logging.LogOperation;
 import pl.core.security.SecuredRoles;
 import pl.user.persistence.entity.UserEntity;
 import pl.user.persistence.repository.UserRepository;
@@ -46,12 +47,14 @@ public class VinylService {
         return vinylOpt;
     }
 
+    @LogOperation("CREATE")
     @SecuredRoles({"ADMIN", "USER"})
     public void save(VinylEntity vinyl) {
         vinyl.setUser(getCurrentUser());
         vinylRepository.save(vinyl);
     }
 
+    @LogOperation("UPDATE")
     @SecuredRoles({"ADMIN", "USER"})
     public void update(VinylEntity vinyl) {
         VinylEntity existing = vinylRepository.findById(vinyl.getId())
@@ -61,7 +64,8 @@ public class VinylService {
         vinyl.setUser(existing.getUser());
         vinylRepository.update(vinyl);
     }
-
+    
+    @LogOperation("DELETE")
     @SecuredRoles({"ADMIN", "USER"})
     public void delete(VinylId id) {
         VinylEntity existing = vinylRepository.findById(id)

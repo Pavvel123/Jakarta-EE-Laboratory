@@ -25,9 +25,8 @@ public class ArtistListView implements Serializable {
         return artists;
     }
 
-    public String deleteArtist(ArtistEntity artist) {
+    public void deleteArtist(ArtistEntity artist) {
         artistService.delete(artist.getId());
-        artists = null;
-        return null;
+        this.artists = artistService.findAllArtists();
     }
 }

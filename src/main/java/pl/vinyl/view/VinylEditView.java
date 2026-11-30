@@ -41,13 +41,19 @@ public class VinylEditView implements Serializable {
     private List<ArtistEntity> artists;
 
     public void init() throws IOException {
-        Optional<VinylEntity> found = vinylService.findById(id);
-        if (found.isPresent()) {
-            this.vinyl = found.get();
-            this.artists = artistService.findAllArtists();
-        } else {
-            FacesContext.getCurrentInstance().getExternalContext()
-                .responseSendError(HttpServletResponse.SC_NOT_FOUND, "Nie znaleziono płyty");
+        FacesContext fc = FacesContext.getCurrentInstance();
+        try {
+            Optional<VinylEntity> found = vinylService.findById(id);
+            if (found.isPresent()) {
+                this.vinyl = found.get();
+                this.artists = artistService.findAllArtists();
+            } else {
+                fc.getExternalContext().responseSendError(HttpServletResponse.SC_NOT_FOUND, "Not found");
+                fc.responseComplete();
+            }
+        } catch (jakarta.ws.rs.ForbiddenException e) {
+            fc.getExternalContext().responseSendError(HttpServletResponse.SC_FORBIDDEN, "Forbidden");
+            fc.responseComplete();
         }
     }
 

@@ -7,6 +7,7 @@ import java.util.UUID;
 import at.favre.lib.crypto.bcrypt.BCrypt;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import pl.core.security.SecuredRoles;
 import pl.user.persistence.entity.UserEntity;
 import pl.user.persistence.enumeration.UserRole;
 import pl.user.persistence.id.UserId;
@@ -44,5 +45,10 @@ public class UserService {
                 .build();
 
         repository.save(newUser);
+    }
+
+    @SecuredRoles({"ADMIN", "USER"})
+    public List<String> findAllUsernames() {
+        return repository.findAllUsernames();
     }
 }

@@ -6,9 +6,9 @@
 
     <ui:define name="content">
         <section>
-            <h2>Witaj w katalogu płyt winylowych!</h2>
-            <p>Wybierz sekcję z menu nawigacyjnego powyżej, aby przeglądać artystów oraz ich wydawnictwa.</p>
-            <h:link outcome="/artist/artist_list.xhtml" value="Przejdź do listy artystów" styleClass="btn"/>
+            <h2>#{msg['home.welcome']}</h2>
+            <p>#{msg['home.description']}</p>
+            <h:link outcome="/artist/artist_list.xhtml" value="#{msg['home.artists']}" styleClass="btn"/>
         </section>
     </ui:define>
 </ui:composition>

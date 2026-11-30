@@ -7,28 +7,28 @@
 
     <ui:define name="content">
         <article>
-            <h2>Dodaj nowego artystę</h2>
+            <h2>#{msg['artists.add']}</h2>
 
             <h:form>
                 <div class="form-grid">
-                    <h:outputLabel for="name" value="Imię i nazwisko:"/>
-                    <h:inputText id="name" value="#{artistCreateView.artistEntity.name}" required="true" requiredMessage="Imię i nazwisko są wymagane" validatorMessage="Imię i nazwisko są wymagane"/>
+                    <h:outputLabel for="name" value="#{msg['artists.fullName']}:"/>
+                    <h:inputText id="name" value="#{artistCreateView.artistEntity.name}" required="true" requiredMessage="#{msg['artists.name.required']}" validatorMessage="#{msg['artists.name.required']}"/>
                     
                     <h:message for="name"/>
 
-                    <h:outputLabel for="formationYear" value="Rok powstania:"/>
-                    <h:inputText id="formationYear" value="#{artistCreateView.artistEntity.formationYear}" required="true" requiredMessage="Rok powstania jest wymagany" validatorMessage="Rok powstania jest wymagany">
+                    <h:outputLabel for="formationYear" value="#{msg['artists.year']}:"/>
+                    <h:inputText id="formationYear" value="#{artistCreateView.artistEntity.formationYear}" required="true" requiredMessage="#{msg['artists.year.required']}" validatorMessage="#{msg['artists.year.required']}">
                         <f:validateLongRange minimum="1900" maximum="2024" />
                     </h:inputText>
                     
                     <h:message for="formationYear"/>
                     
-                    <h:outputLabel for="isActive" value="Czy aktywny:"/>
+                    <h:outputLabel for="isActive" value="#{msg['artists.active']}:"/>
                     <h:selectBooleanCheckbox id="isActive" value="#{artistCreateView.artistEntity.isActive}"/>
                 </div>
 
                 <p>
-                    <h:commandButton value="Zapisz nowego artystę" action="#{artistCreateView.save()}" styleClass="btn"/>
+                    <h:commandButton value="#{msg['artists.add']}" action="#{artistCreateView.save()}" styleClass="btn"/>
                 </p>
             </h:form>
         </article>

@@ -7,34 +7,35 @@
 
     <ui:define name="content">
         <article>
-            <h2>Lista Artystów</h2>
+            <h2>#{msg['artists.title']}</h2>
 
             <p>
-                <h:link outcome="/artist/artist_create.xhtml" value="Dodaj nowego artystę" styleClass="btn"/>
+                <h:link outcome="/artist/artist_create.xhtml" value="#{msg['artists.add']}" styleClass="btn"/>
             </p>
+            <h:form id="artistsForm">
+                <h:dataTable id="artistsTable" value="#{artistListView.artists}" var="artist" styleClass="data-table">
+                    <h:column>
+                        <f:facet name="header">#{msg['artists.name']}</f:facet>
+                        <h:outputText value="#{artist.name}"/>
+                    </h:column>
 
-            <h:dataTable value="#{artistListView.artists}" var="artist" styleClass="data-table">
-                <h:column>
-                    <f:facet name="header">Nazwa artysty</f:facet>
-                    <h:outputText value="#{artist.name}"/>
-                </h:column>
+                    <h:column>
+                        <f:facet name="header">#{msg['action.details']}</f:facet>
+                        <h:link outcome="/artist/artist_view.xhtml" value="#{msg['action.details']}" styleClass="btn">
+                            <f:param name="id" value="#{artist.id.id}"/>
+                        </h:link>
+                    </h:column>
 
-                <h:column>
-                    <f:facet name="header">Szczegóły</f:facet>
-                    <h:link outcome="/artist/artist_view.xhtml" value="Szczegóły" styleClass="btn">
-                        <f:param name="id" value="#{artist.id.id}"/>
-                    </h:link>
-                </h:column>
-
-                <h:column>
-                    <f:facet name="header">Usuń</f:facet>
-                    <h:form>
-                        <h:commandButton value="Usuń kategorię"
-                                         action="#{artistListView.deleteArtist(artist)}"
-                                         styleClass="btn btn-danger"/>
-                    </h:form>
-                </h:column>
-            </h:dataTable>
+                    <h:column rendered="#{authView.admin}">
+                        <f:facet name="header">#{msg['action.delete']}</f:facet>
+                        <h:commandButton value="#{msg['action.delete']}"
+                                        action="#{artistListView.deleteArtist(artist)}">
+                            <f:ajax execute="@this" render=":artistsForm:artistsTable"/>
+                        </h:commandButton>
+                    </h:column>
+                </h:dataTable>
+            </h:form>
+            
         </article>
     </ui:define>
 </ui:composition>

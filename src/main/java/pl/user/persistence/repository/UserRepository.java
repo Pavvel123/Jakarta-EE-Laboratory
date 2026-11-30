@@ -35,4 +35,9 @@ public class UserRepository {
     public List<UserEntity> findAll() {
         return em.createQuery("SELECT u FROM UserEntity u", UserEntity.class).getResultList();
     }
+
+    public List<String> findAllUsernames() {
+        return em.createQuery("SELECT u.username FROM UserEntity u ORDER BY u.username", String.class)
+                .getResultList();
+    }
 }

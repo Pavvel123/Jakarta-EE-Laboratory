@@ -30,6 +30,7 @@ import org.springframework.security.oauth2.server.authorization.token.JwtEncodin
 import org.springframework.security.oauth2.server.authorization.token.OAuth2TokenCustomizer;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
+import org.springframework.security.oauth2.core.oidc.endpoint.OidcParameterNames;
 
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
@@ -62,8 +63,18 @@ public class SecurityConfig {
     @Bean
     @Order(2)
     public SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http) throws Exception {
-        http.authorizeHttpRequests(authorize -> authorize.anyRequest().authenticated())
-            .formLogin(Customizer.withDefaults());
+        http
+            .authorizeHttpRequests(authorize -> authorize
+                .requestMatchers("/error", "/favicon.ico").permitAll()
+                .anyRequest().authenticated()
+            )
+            .formLogin(form -> form
+                .defaultSuccessUrl("http://localhost:9080/", false)
+            )
+            .logout(logout -> logout
+                .logoutSuccessUrl("http://localhost:9080/")
+            );
+
         return http.build();
     }
 
@@ -94,30 +105,32 @@ public class SecurityConfig {
     // Rejestracja klienta OIDC dla httpyac (domyślny callback httpyac to http://localhost:3000/callback)
     @Bean
     public RegisteredClientRepository registeredClientRepository(PasswordEncoder passwordEncoder) {
-        RegisteredClient httpyacClient = RegisteredClient.withId(UUID.randomUUID().toString())
-                .clientId("vinyl-client")
-                .clientSecret(passwordEncoder.encode("vinyl-secret"))
+        RegisteredClient libertyClient = RegisteredClient.withId(UUID.randomUUID().toString())
+                .clientId("liberty-client")
+                .clientSecret(passwordEncoder.encode("liberty-secret"))
                 .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
                 .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_POST)
                 .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
                 .authorizationGrantType(AuthorizationGrantType.REFRESH_TOKEN)
-                .redirectUri("http://localhost:3000/callback")
-                .redirectUri("http://127.0.0.1:3000/callback")
+                .redirectUri("http://localhost:9080/callback")
                 .scope(OidcScopes.OPENID)
                 .scope(OidcScopes.PROFILE)
                 .clientSettings(ClientSettings.builder()
                         .requireAuthorizationConsent(false)
+                        .requireProofKey(false)
                         .build())
                 .build();
 
-        return new InMemoryRegisteredClientRepository(httpyacClient);
+        return new InMemoryRegisteredClientRepository(libertyClient);
     }
 
     // Dodanie ról użytkownika do tokenu JWT jako claim "roles" (np. ["ADMIN"] lub ["USER"])
     @Bean
     public OAuth2TokenCustomizer<JwtEncodingContext> jwtTokenCustomizer() {
         return context -> {
-            if (OAuth2TokenType.ACCESS_TOKEN.equals(context.getTokenType())) {
+            String tokenType = context.getTokenType().getValue();
+            if (OAuth2TokenType.ACCESS_TOKEN.getValue().equals(tokenType)
+                    || OidcParameterNames.ID_TOKEN.equals(tokenType)) {
                 Set<String> roles = context.getPrincipal().getAuthorities().stream()
                         .map(GrantedAuthority::getAuthority)
                         .map(auth -> auth.replaceFirst("^ROLE_", ""))

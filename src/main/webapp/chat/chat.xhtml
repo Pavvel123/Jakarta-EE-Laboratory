@@ -1,0 +1,62 @@
+<ui:composition template="/WEB-INF/template/main.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets">
+
+    <ui:define name="content">
+        <section class="chat-section">
+            <h2>#{msg['chat.title']}</h2>
+
+            <div id="chatBox" class="chat-box" style="border: 1px solid #cbd5e1; height: 320px; overflow-y: auto; padding: 12px; margin-bottom: 16px; background: #f8fafc;">
+                <ul id="chatMessages" style="list-style: none; padding: 0; margin: 0;"></ul>
+            </div>
+
+            <h:form id="chatForm">
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <h:outputLabel for="recipient" value="#{msg['chat.recipient']}:"/>
+                    <h:selectOneMenu id="recipient" value="#{chatView.selectedRecipient}">
+                        <f:selectItem itemValue="ALL" itemLabel="#{msg['chat.recipient.all']}"/>
+                        <f:selectItems value="#{chatView.availableUsers}" var="u" itemValue="#{u}" itemLabel="#{u}"/>
+                    </h:selectOneMenu>
+
+                    <h:inputText id="messageInput" value="#{chatView.messageText}"
+                                 placeholder="#{msg['chat.message']}" style="flex: 1;"/>
+
+                    <h:commandButton value="#{msg['action.send']}" action="#{chatView.sendMessage}">
+                        <f:ajax execute="@form" render="messageInput"/>
+                    </h:commandButton>
+                </div>
+            </h:form>
+
+            <!-- Kanał WebSocket dla wiadomości do wszystkich -->
+            <f:websocket channel="broadcastChannel" scope="application" onmessage="handleChatMessage"/>
+
+            <!-- Kanał WebSocket dla wiadomości prywatnych (powiązany z zalogowanym użytkownikiem) -->
+            <f:websocket channel="privateChannel" scope="session" user="#{authView.username}" onmessage="handleChatMessage"/>
+        </section>
+
+        <h:outputScript>
+            function handleChatMessage(message) {
+                const list = document.getElementById("chatMessages");
+                const item = document.createElement("li");
+                item.style.padding = "4px 0";
+
+                const prefix = message.direct
+                    ? "[" + message.timestamp + "] [#{msg['chat.private']}" + message.recipient + "] "
+                    : "[" + message.timestamp + "] [#{msg['chat.all']}] ";
+
+                if (message.direct) {
+                    item.style.color = "#7c3aed";
+                    item.style.fontWeight = "600";
+                }
+
+                item.textContent = prefix + message.sender + ": " + message.content;
+                list.appendChild(item);
+
+                const box = document.getElementById("chatBox");
+                box.scrollTop = box.scrollHeight;
+            }
+        </h:outputScript>
+    </ui:define>
+</ui:composition>

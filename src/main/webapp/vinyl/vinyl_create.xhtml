@@ -12,28 +12,28 @@
 
     <ui:define name="content">
         <article>
-            <h2>Dodaj nową płytę winylową dla artysty: <h:outputText value="#{vinylCreateView.vinyl.artist.name}"/></h2>
+            <h2>#{msg['vinyl.create']}: <h:outputText value="#{vinylCreateView.vinyl.artist.name}"/></h2>
 
             <h:form>
                 <div class="form-grid">
-                    <h:outputLabel for="title" value="Tytuł:"/>
+                    <h:outputLabel for="title" value="#{msg['vinyl.title']}:"/>
                     <h:inputText id="title" value="#{vinylCreateView.vinyl.title}" required="true"/>
 
-                    <h:outputLabel for="releaseDate" value="Data wydania (RRRR-MM-DD):"/>
+                    <h:outputLabel for="releaseDate" value="#{msg['vinyl.releaseDate.format']}:"/>
                     <h:inputText id="releaseDate" value="#{vinylCreateView.vinyl.releaseDate}">
                         <f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/>
                     </h:inputText>
 
-                    <h:outputLabel for="price" value="Cena (PLN):"/>
+                    <h:outputLabel for="price" value="#{msg['vinyl.price']}:"/>
                     <h:inputText id="price" value="#{vinylCreateView.vinyl.price}" required="true"/>
 
-                    <h:outputLabel for="condition" value="Stan płyty:"/>
+                    <h:outputLabel for="condition" value="#{msg['vinyl.condition']}:"/>
                     <h:selectOneMenu id="condition" value="#{vinylCreateView.vinyl.condition}">
                         <f:selectItems value="#{vinylCreateView.conditions}" var="cond"
                                        itemValue="#{cond}" itemLabel="#{cond}"/>
                     </h:selectOneMenu>
 
-                    <h:outputLabel for="artist" value="Artysta (Kategoria):"/>
+                    <h:outputLabel for="artist" value="#{msg['vinyl.artist.category']}:"/>
                     <h:selectOneMenu id="artist" value="#{vinylCreateView.vinyl.artist}">
                         <f:selectItems value="#{vinylCreateView.artists}" var="art"
                                        itemValue="#{art}" itemLabel="#{art.name}"/>
@@ -41,7 +41,7 @@
                 </div>
 
                 <p>
-                    <h:commandButton value="Zapisz nową płytę" action="#{vinylCreateView.save()}" styleClass="btn"/>
+                    <h:commandButton value="#{msg['vinyl.saveNew']}" action="#{vinylCreateView.save()}" styleClass="btn"/>
                 </p>
             </h:form>
         </article>
