@@ -30,7 +30,7 @@ public class VinylView implements Serializable {
     private VinylEntity vinyl;
 
     public void init() throws IOException {
-        Optional<VinylEntity> found = vinylService.findVinyl(id);
+        Optional<VinylEntity> found = vinylService.findById(id);
         if (found.isPresent()) {
             this.vinyl = found.get();
         } else {

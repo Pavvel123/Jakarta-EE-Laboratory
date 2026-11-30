@@ -25,6 +25,13 @@ public class UserRepository {
         return Optional.ofNullable(em.find(UserEntity.class, id));
     }
 
+    public Optional<UserEntity> findByUsername(String username) {
+    return em.createQuery("SELECT u FROM UserEntity u WHERE u.username = :username", UserEntity.class)
+             .setParameter("username", username)
+             .getResultStream()
+             .findFirst();
+}
+
     public List<UserEntity> findAll() {
         return em.createQuery("SELECT u FROM UserEntity u", UserEntity.class).getResultList();
     }

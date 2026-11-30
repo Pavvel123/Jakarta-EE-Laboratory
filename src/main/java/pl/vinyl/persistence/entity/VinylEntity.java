@@ -1,42 +1,33 @@
 package pl.vinyl.persistence.entity;
 
-import java.io.Serializable;
-import java.time.LocalDate;
-
-import jakarta.persistence.EmbeddedId;
-import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
-import lombok.NoArgsConstructor;
+import jakarta.persistence.*;
+import lombok.*;
 import pl.artist.persistence.entity.ArtistEntity;
 import pl.user.persistence.entity.UserEntity;
-// import pl.user.persistance.entity.UserEntity;
 import pl.vinyl.persistence.enumeration.VinylCondition;
 import pl.vinyl.persistence.id.VinylId;
 
+import java.io.Serializable;
+import java.time.LocalDate;
+
 @Entity
-@Data
-@Builder
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-public class VinylEntity implements Serializable
-{
+public class VinylEntity implements Serializable {
+
     @EmbeddedId
     @EqualsAndHashCode.Include
     private VinylId id;
 
     private String title;
-
     private LocalDate releaseDate;
-
     private Double price;
 
+    @Enumerated(EnumType.STRING)
     private VinylCondition condition;
 
     @ManyToOne(fetch = FetchType.EAGER)

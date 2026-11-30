@@ -3,79 +3,91 @@
 @artistId2 = 22222222-2222-2222-2222-222222222222
 @vinylId = 33333333-3333-3333-3333-333333333333
 
-### Wszystkie kategorie -> 200 OK
+# Konfiguracja OIDC dla httpYac (dostawca Spring Boot na porcie 9000)
+@oauth2_authorizationEndpoint = http://localhost:9000/oauth2/authorize
+@oauth2_tokenEndpoint = http://localhost:9000/oauth2/token
+@oauth2_clientId = vinyl-client
+@oauth2_clientSecret = vinyl-secret
+@oauth2_scope = openid
+@oauth2_redirectUri = http://localhost:3000/callback
+@oauth2_usePkce = true
+
+# ==========================================================
+# 1. REJESTRACJA NOWEGO UŻYTKOWNIKA (bez tokena -> 201)
+# ==========================================================
+### Rejestracja nowego konta
+POST {{baseUrl}}/users/register
+Content-Type: application/json
+
+{
+  "username": "nowy_user",
+  "password": "user123",
+  "email": "nowy@vinyls.pl"
+}
+
+# ==========================================================
+# 2. BRAK AUTORYZACJI (bez tokena -> 401 Unauthorized)
+# ==========================================================
+### Próba pobrania kategorii bez logowania -> 401
 GET {{baseUrl}}/artists
 Accept: application/json
 
-### Jedna kategoria -> 200 OK
-GET {{baseUrl}}/artists/{{artistId}}
+# ==========================================================
+# 3. ŻĄDANIA AUTORYZOWANE PRZEZ OIDC / JWT
+#    Aby zmienić zalogowanego użytkownika (admin <-> jan <-> nowy_user):
+#    wyloguj się pod http://localhost:9000/logout oraz w VS Code użyj
+#    palety poleceń (Ctrl+Shift+P) -> "httpYac: Reset Session"
+# ==========================================================
+
+### Pobierz wszystkie kategorie (ADMIN: 200, USER: 200)
+GET {{baseUrl}}/artists
+Authorization: oauth2 authorization_code
 Accept: application/json
 
-### Jedna kategoria, która nie istnieje -> 404 Not Found
-GET {{baseUrl}}/artists/00000000-0000-0000-0000-000000000000
-Accept: application/json
-
-### Dodaj nową kategorię -> 201 Created
+### Dodaj nową kategorię (ADMIN: 201, USER: 403 Forbidden)
 POST {{baseUrl}}/artists
+Authorization: oauth2 authorization_code
 Content-Type: application/json
-Accept: application/json
 
 {
-  "name": "Pearl Jam",
-  "formationYear": 1990,
+  "name": "Queen",
+  "formationYear": 1970,
   "isActive": true
 }
 
-### Modyfikuj istniejącą kategorię -> 200 OK
-PUT {{baseUrl}}/artists/{{artistId}}
-Content-Type: application/json
+### Usuń kategorię (ADMIN: 204, USER: 403 Forbidden)
+DELETE {{baseUrl}}/artists/{{artistId2}}
+Authorization: oauth2 authorization_code
+
+### Pobierz płyty artysty (ADMIN: wszystkie, USER: tylko własne z bazy)
+GET {{baseUrl}}/artists/{{artistId}}/vinyls
+Authorization: oauth2 authorization_code
 Accept: application/json
 
+### Dodaj nową płytę (właściciel przypisany automatycznie z JWT -> 201)
+POST {{baseUrl}}/artists/{{artistId}}/vinyls
+Authorization: oauth2 authorization_code
+Content-Type: application/json
+
 {
-  "name": "Nirvana (Updated)",
-  "formationYear": 1987,
-  "isActive": false
+  "title": "Bleach",
+  "releaseDate": "1989-06-15",
+  "price": 119.99,
+  "condition": "GOOD"
 }
 
-### Usuń kategorię -> 204 No Content
-DELETE {{baseUrl}}/artists/{{artistId2}}
-
-###
-### Pobierz wszystkie płyty wybranego artysty -> 200 OK
-GET {{baseUrl}}/artists/{{artistId}}/vinyls
-Accept: application/json
-
-### Pobierz konkretną płytę artysty -> 200 OK
-GET {{baseUrl}}/artists/{{artistId}}/vinyls/{{vinylId}}
-Accept: application/json
-
-### Płyta, która nie istnieje -> 404 Not Found
-GET {{baseUrl}}/artists/{{artistId}}/vinyls/00000000-0000-0000-0000-000000000000
-Accept: application/json
-
-### Dodaj nową płytę do artysty -> 201 Created
-POST {{baseUrl}}/artists/{{artistId}}/vinyls
+### Edytuj płytę (ADMIN: 200, właściciel: 200, inny USER: 403 Forbidden)
+PUT {{baseUrl}}/artists/{{artistId}}/vinyls/{{vinylId}}
+Authorization: oauth2 authorization_code
 Content-Type: application/json
-Accept: application/json
 
 {
-  "title": "MTV Unplugged in New York",
-  "releaseDate": "1994-11-01",
-  "price": -159.99,
+  "title": "Bleach (Deluxe)",
+  "releaseDate": "1989-06-15",
+  "price": 149.99,
   "condition": "VERY_GOOD"
 }
 
-### 2.4 Modyfikuj płytę artysty -> 200 OK
-PUT {{baseUrl}}/artists/{{artistId}}/vinyls/{{vinylId}}
-Content-Type: application/json
-Accept: application/json
-
-{
-  "title": "Nevermind (Remastered)",
-  "releaseDate": "1994-11-01",
-  "price": 179.99,
-  "condition": "POOR"
-}
-
-### 2.5 Usuń płytę artysty -> 204 No Content
+### Usuń płytę (ADMIN: 204, właściciel: 204, inny USER: 403 Forbidden)
 DELETE {{baseUrl}}/artists/{{artistId}}/vinyls/{{vinylId}}
+Authorization: oauth2 authorization_code

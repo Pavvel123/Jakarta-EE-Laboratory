@@ -41,7 +41,7 @@ public class VinylEditView implements Serializable {
     private List<ArtistEntity> artists;
 
     public void init() throws IOException {
-        Optional<VinylEntity> found = vinylService.findVinyl(id);
+        Optional<VinylEntity> found = vinylService.findById(id);
         if (found.isPresent()) {
             this.vinyl = found.get();
             this.artists = artistService.findAllArtists();

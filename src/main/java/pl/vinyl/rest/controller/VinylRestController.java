@@ -45,7 +45,7 @@ public class VinylRestController {
         }
 
         VinylsListDto response = VinylsListDto.fromEntities(
-                artistOpt.get().getRecords()
+                vinylService.findByArtistForCurrentUser(artistOpt.get())
         );
 
         return Response.ok(response).build();
@@ -145,7 +145,7 @@ public class VinylRestController {
         if (artistService.findArtist(ArtistId.of(artistId)).isEmpty()) {
             return Optional.empty();
         }
-        return vinylService.findVinyl(VinylId.of(vinylId))
+        return vinylService.findById(VinylId.of(vinylId))
                 .filter(v -> v.getArtist() != null
                         && v.getArtist().getId() != null
                         && artistId.equals(v.getArtist().getId().getId()));

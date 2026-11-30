@@ -53,10 +53,19 @@ public class VinylRepository {
     }
 
     public List<VinylEntity> findByArtist(ArtistEntity artist) {
-    return em.createQuery("SELECT v FROM VinylEntity v WHERE v.artist = :artist", VinylEntity.class)
+        return em.createQuery("SELECT v FROM VinylEntity v WHERE v.artist = :artist", VinylEntity.class)
              .setParameter("artist", artist)
              .getResultList();
-}
+    }
+    
+    public List<VinylEntity> findByArtistAndUser(ArtistEntity artist, UserEntity user) {
+        return em.createQuery(
+            "SELECT v FROM VinylEntity v WHERE v.artist = :artist AND v.user = :user",
+            VinylEntity.class)
+            .setParameter("artist", artist)
+            .setParameter("user", user)
+            .getResultList();
+    }
 
     public void update(VinylEntity vinyl) {
         em.getTransaction().begin();
