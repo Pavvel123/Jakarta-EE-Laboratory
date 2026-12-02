@@ -45,7 +45,7 @@ public class VinylRestController {
         }
 
         VinylsListDto response = VinylsListDto.fromEntities(
-                vinylService.findByArtistForCurrentUser(artistOpt.get())
+                vinylService.findByArtistForCurrentUser(artistOpt.get(), null)
         );
 
         return Response.ok(response).build();

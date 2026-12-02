@@ -3,6 +3,9 @@ package pl.artist.persistence.repository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Root;
 import pl.artist.persistence.entity.ArtistEntity;
 import pl.artist.persistence.id.ArtistId;
 
@@ -26,7 +29,11 @@ public class ArtistRepository {
     }
 
     public List<ArtistEntity> findAll() {
-        return em.createQuery("SELECT a FROM ArtistEntity a", ArtistEntity.class).getResultList();
+        CriteriaBuilder cb = em.getCriteriaBuilder();
+        CriteriaQuery<ArtistEntity> cq = cb.createQuery(ArtistEntity.class);
+        Root<ArtistEntity> root = cq.from(ArtistEntity.class);
+        cq.select(root);
+        return em.createQuery(cq).getResultList();
     }
 
     public void update(ArtistEntity artist) {

@@ -14,18 +14,39 @@
         <article>
             <h2>#{msg['vinyl.edit']}: <h:outputText value="#{vinylEditView.vinyl.title}"/></h2>
 
+            <h:messages globalOnly="true" styleClass="alert-warning" />
+            
+            <h:panelGroup rendered="#{vinylEditView.conflictingVinyl != null}" layout="block" styleClass="conflict-box">
+                <h3>#{msg['vinyl.conflict.currentDbState']} (v#{vinylEditView.conflictingVinyl.version})</h3>
+                <dl>
+                    <dt>#{msg['vinyl.title']}:</dt>
+                    <dd>#{vinylEditView.conflictingVinyl.title}</dd>
+                    
+                    <dt>#{msg['vinyl.updatedAt']}:</dt>
+                    <dd>
+                        <h:outputText value="#{vinylEditView.conflictingVinyl.updatedAt}">
+                            <f:convertDateTime type="localDateTime" pattern="yyyy-MM-dd HH:mm:ss" />
+                        </h:outputText>
+                    </dd>
+                </dl>
+                
+            </h:panelGroup>
+
             <h:form>
                 <div class="form-grid">
                     <h:outputLabel for="title" value="#{msg['vinyl.title']}:"/>
                     <h:inputText id="title" value="#{vinylEditView.vinyl.title}" required="true"/>
+                    <h:message for="title" styleClass="field-error" />
 
                     <h:outputLabel for="releaseDate" value="#{msg['vinyl.releaseDate.format']}:"/>
                     <h:inputText id="releaseDate" value="#{vinylEditView.vinyl.releaseDate}">
                         <f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/>
                     </h:inputText>
+                    <h:message for="releaseDate" styleClass="field-error" />
 
                     <h:outputLabel for="price" value="#{msg['vinyl.price']}:"/>
                     <h:inputText id="price" value="#{vinylEditView.vinyl.price}" required="true"/>
+                    <h:message for="price" styleClass="field-error" />
 
                     <h:outputLabel for="condition" value="#{msg['vinyl.condition']}:"/>
                     <h:selectOneMenu id="condition" value="#{vinylEditView.vinyl.condition}">

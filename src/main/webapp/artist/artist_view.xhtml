@@ -3,6 +3,7 @@
                 xmlns:h="jakarta.faces.html"
                 xmlns:f="jakarta.faces.core"
                 xmlns:ui="jakarta.faces.facelets"
+                xmlns:pt="jakarta.faces.passthrough"
                 template="/WEB-INF/template/main.xhtml">
 
     <f:metadata>
@@ -29,6 +30,46 @@
                         <f:param name="artistId" value="#{artistView.artist.id.id}"/>
                     </h:link>
                 </p>
+
+                <h:form id="filterForm" styleClass="filter-form">
+                    <h:outputLabel for="filterTitle" value="#{msg['vinyl.title']}:" />
+                    <h:inputText id="filterTitle" value="#{artistView.filter.title}" />
+                
+                    <h:outputLabel for="filterReleaseDate" value="#{msg['vinyl.releaseDate']}:" />
+                    <h:inputText id="filterReleaseDate" value="#{artistView.filter.releaseDate}" pt:type="date">
+                        <f:convertDateTime type="localDate" pattern="yyyy-MM-dd" />
+                    </h:inputText>
+                
+                    <h:outputLabel for="filterPrice" value="#{msg['vinyl.price']}:" />
+                    <h:inputText id="filterPrice" value="#{artistView.filter.price}" />
+                
+                    <h:outputLabel for="filterCondition" value="#{msg['vinyl.condition']}:" />
+                    <h:selectOneMenu id="filterCondition" value="#{artistView.filter.condition}">
+                        <f:selectItem itemValue="#{null}" itemLabel="--" noSelectionOption="true" />
+                        <f:selectItems value="#{artistView.conditions}" />
+                    </h:selectOneMenu>
+                
+                    <h:outputLabel for="filterVersion" value="#{msg['vinyl.version']}:" />
+                    <h:inputText id="filterVersion" value="#{artistView.filter.version}" />
+
+                    <h:outputLabel for="filterCreatedAt" value="#{msg['vinyl.createdAt']}:" />
+                    <h:inputText id="filterCreatedAt" value="#{artistView.filter.createdAt}" pt:type="datetime">
+                        <f:convertDateTime type="localDateTime" pattern="yyyy-MM-dd HH:mm:ss" />
+                    </h:inputText>
+
+                    <h:outputLabel for="filterUpdatedAt" value="#{msg['vinyl.updatedAt']}:" />
+                    <h:inputText id="filterUpdatedAt" value="#{artistView.filter.updatedAt}" pt:type="datetime">
+                        <f:convertDateTime type="localDateTime" pattern="yyyy-MM-dd HH:mm:ss" />
+                    </h:inputText>
+                
+                    <h:commandButton value="#{msg['action.filter']}" action="#{artistView.applyFilter}">
+                        <f:ajax execute="@form" render=":vinylsForm:vinylsTable" />
+                    </h:commandButton>
+                    <h:commandButton value="#{msg['action.clear']}" action="#{artistView.clearFilter}">
+                        <f:ajax execute="@this" render="@form :vinylsForm:vinylsTable" />
+                    </h:commandButton>
+                </h:form>
+
                 <h:form id="vinylsForm">
                     <h:dataTable id="vinylsTable" value="#{artistView.vinyls}" var="vinyl" styleClass="data-table">
                         <h:column>
@@ -40,6 +81,18 @@
                         <h:column>
                             <f:facet name="header">#{msg['vinyl.price']}</f:facet>
                             <h:outputText value="#{vinyl.price}"/> PLN
+                        </h:column>
+
+                        <h:column>
+                            <f:facet name="header">#{msg['vinyl.releaseDate']}</f:facet>
+                            <h:outputText value="#{vinyl.releaseDate}">
+                                <f:convertDateTime type="localDate" pattern="yyyy-MM-dd"/>
+                            </h:outputText>
+                        </h:column>
+
+                        <h:column>
+                            <f:facet name="header">#{msg['vinyl.condition']}</f:facet>
+                            <h:outputText value="#{vinyl.condition}"/>
                         </h:column>
 
                         <h:column>
@@ -58,6 +111,25 @@
                                             action="#{artistView.deleteVinyl(vinyl)}">
                                 <f:ajax execute="@this" render=":vinylsForm:vinylsTable"/>
                             </h:commandButton>
+                        </h:column>
+
+                        <h:column>
+                            <f:facet name="header">#{msg['vinyl.version']}</f:facet>
+                            #{vinyl.version}
+                        </h:column>
+                        
+                        <h:column>
+                            <f:facet name="header">#{msg['vinyl.createdAt']}</f:facet>
+                            <h:outputText value="#{vinyl.createdAt}">
+                                <f:convertDateTime type="localDateTime" pattern="yyyy-MM-dd HH:mm:ss" />
+                            </h:outputText>
+                        </h:column>
+                        
+                        <h:column>
+                            <f:facet name="header">#{msg['vinyl.updatedAt']}</f:facet>
+                            <h:outputText value="#{vinyl.updatedAt}">
+                                <f:convertDateTime type="localDateTime" pattern="yyyy-MM-dd HH:mm:ss" />
+                            </h:outputText>
                         </h:column>
                     </h:dataTable>
                 </h:form>

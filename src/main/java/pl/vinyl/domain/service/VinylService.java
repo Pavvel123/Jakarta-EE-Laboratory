@@ -10,6 +10,7 @@ import pl.core.logging.LogOperation;
 import pl.core.security.SecuredRoles;
 import pl.user.persistence.entity.UserEntity;
 import pl.user.persistence.repository.UserRepository;
+import pl.vinyl.domain.model.VinylFilter;
 import pl.vinyl.persistence.entity.VinylEntity;
 import pl.vinyl.persistence.id.VinylId;
 import pl.vinyl.persistence.repository.VinylRepository;
@@ -30,12 +31,13 @@ public class VinylService {
     private SecurityContext securityContext;
 
     @SecuredRoles({"ADMIN", "USER"})
-    public List<VinylEntity> findByArtistForCurrentUser(ArtistEntity artist) {
-        if (isAdmin()) {
-            return vinylRepository.findByArtist(artist);
+    public List<VinylEntity> findByArtistForCurrentUser(ArtistEntity artist, VinylFilter filter) {
+        if (securityContext.isCallerInRole("ADMIN")) {
+            return vinylRepository.findByArtistAndFilter(artist, null, filter);
         }
-        UserEntity currentUser = getCurrentUser();
-        return vinylRepository.findByArtistAndUser(artist, currentUser);
+        UserEntity currentUser = userRepository.findByUsername(securityContext.getCallerPrincipal().getName())
+                .orElseThrow(ForbiddenException::new);
+        return vinylRepository.findByArtistAndFilter(artist, currentUser, filter);
     }
 
     @SecuredRoles({"ADMIN", "USER"})

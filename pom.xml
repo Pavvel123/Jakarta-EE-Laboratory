@@ -297,6 +297,12 @@
                             <groupId>org.projectlombok</groupId>
                             <artifactId>lombok-mapstruct-binding</artifactId>
                         </path>
+
+                        <path>
+                            <groupId>org.eclipse.persistence</groupId>
+                            <artifactId>org.eclipse.persistence.jpa.modelgen.processor</artifactId>
+                            <version>5.0.0</version>
+                        </path>
                     </annotationProcessorPaths>
                 </configuration>
             </plugin>

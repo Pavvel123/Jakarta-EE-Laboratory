@@ -3,8 +3,12 @@ package pl.user.persistence.repository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.criteria.CriteriaBuilder;
+import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Root;
 import pl.user.persistence.entity.UserEntity;
 import pl.user.persistence.id.UserId;
+import pl.user.persistence.entity.UserEntity_;
 
 import java.util.List;
 import java.util.Optional;
@@ -26,18 +30,27 @@ public class UserRepository {
     }
 
     public Optional<UserEntity> findByUsername(String username) {
-    return em.createQuery("SELECT u FROM UserEntity u WHERE u.username = :username", UserEntity.class)
-             .setParameter("username", username)
-             .getResultStream()
-             .findFirst();
-}
+        CriteriaBuilder cb = em.getCriteriaBuilder();
+        CriteriaQuery<UserEntity> cq = cb.createQuery(UserEntity.class);
+        Root<UserEntity> root = cq.from(UserEntity.class);
+        cq.select(root).where(cb.equal(root.get(UserEntity_.username), username));
+        return em.createQuery(cq).getResultStream().findFirst();
+    }
 
     public List<UserEntity> findAll() {
-        return em.createQuery("SELECT u FROM UserEntity u", UserEntity.class).getResultList();
+        CriteriaBuilder cb = em.getCriteriaBuilder();
+        CriteriaQuery<UserEntity> cq = cb.createQuery(UserEntity.class);
+        Root<UserEntity> root = cq.from(UserEntity.class);
+        cq.select(root);
+        return em.createQuery(cq).getResultList();
     }
 
     public List<String> findAllUsernames() {
-        return em.createQuery("SELECT u.username FROM UserEntity u ORDER BY u.username", String.class)
-                .getResultList();
+        CriteriaBuilder cb = em.getCriteriaBuilder();
+        CriteriaQuery<String> cq = cb.createQuery(String.class);
+        Root<UserEntity> root = cq.from(UserEntity.class);
+        cq.select(root.get(UserEntity_.username))
+                .orderBy(cb.asc(root.get(UserEntity_.username)));
+        return em.createQuery(cq).getResultList();
     }
 }
